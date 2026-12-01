@@ -3,30 +3,20 @@ import {input} from "./input";
 
 const EXAMPLE = "57\n57\n55\n57\n76\n78\n57\n45\n43\n78\n43\n76\n43\n78\n57\n45\n57\n76\n43\n43\n76";
 
-function occurrences(input: string) {
-  const numbers = input.split("\n").map(Number);
-  return new Set(numbers).values().toArray()
-    .toSorted((a, b) =>
-      numbers.filter(n => n === a).length - numbers.filter(n => n === b).length
-    );
-}
+const parse = (input: string) => input.split("\n").map(Number);
 
-const mostCommon = (input: string) =>
-  occurrences(input).slice(-3)
-    .reduce((a, b) => a * b);
+const part1 = (input: number[]) => product(distinctByFrequency(input).slice(-3));
+const part2 = (input: number[]) => product(distinctByFrequency(input).slice(0, 3));
 
-const leastCommon = (input: string) =>
-  occurrences(input).slice(0, 3)
-    .reduce((a, b) => a * b);
+const product = (input: number[]) => input.reduce((acc, it) => acc * it, 1);
+const distinctByFrequency = (input: number[]) => distinct(input).toSorted((a, b) => count(input, a) - count(input, b));
+const distinct = (input: number[]) => [...new Set(input)];
+const count = (input: number[], n: number) => input.filter(it => it === n).length;
 
 describe("Day 01", () => {
-  test("Example", async () => {
-    expect(mostCommon(EXAMPLE)).toEqual(186276);
-    expect(leastCommon(EXAMPLE)).toEqual(193050);
-  });
+  test("part 1 - example", async () => expect(part1(parse(EXAMPLE))).toEqual(186276));
+  test("part 1 - real input", async () => expect(part1(parse(await input(1)))).toEqual(206750750));
 
-  test("Real input", async () => {
-    expect(mostCommon(await input(1))).toEqual(206750750);
-    expect(leastCommon(await input(1))).toEqual(25145320);
-  });
+  test("part 2 - example", async () => expect(part2(parse(EXAMPLE))).toEqual(193050));
+  test("part 2 - real input", async () => expect(part2(parse(await input(1)))).toEqual(25145320));
 });
