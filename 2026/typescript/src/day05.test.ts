@@ -27,10 +27,10 @@ const parse = (input: string) => input.split(" ").map(s => {
   } else return {action: "[A]", value: Number(s.substring(1, s.length - 1))};
 }) as Button[];
 
-const part1 = (buttons: Button[]) => sumOfUniqueValues(buttons, 3);
-const part2 = (buttons: Button[]) => sumOfUniqueValues(buttons);
+const part1 = (buttons: Button[]) => sumOfUniqueButtonPressResults(buttons, 3);
+const part2 = (buttons: Button[]) => sumOfUniqueButtonPressResults(buttons);
 
-const sumOfUniqueValues = (buttons: Button[], maxPresses: number = Infinity) => {
+const sumOfUniqueButtonPressResults = (buttons: Button[], maxPresses: number = Infinity) => {
   let allUniqueValues = new Set<number>();
   let startValues = new Set<number>([0]);
 
