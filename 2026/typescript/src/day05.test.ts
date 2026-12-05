@@ -61,8 +61,7 @@ const buttonPressResult = (button: Button, currentValue: number) => {
     case "[oct]":
       return Number(currentValue.toString(8));
     case "[bksp]":
-      const s = currentValue.toString();
-      return Number(s.substring(0, s.length - 1));
+      return Math.floor(currentValue / 10);
   }
 };
 
