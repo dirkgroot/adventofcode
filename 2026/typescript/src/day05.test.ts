@@ -12,56 +12,58 @@ type Button =
   | { action: "[oct]" }
   | { action: "[bksp]" }
 
-const parse = (input: string) => input.split(" ")
-  .map((button) => {
-    if (button === "[oct]") return {action: "[oct]"};
-    else if (button === "[bksp]") return {action: "[bksp]"};
-    else if (button.includes("*")) return {action: "[*A]", value: Number(button.substring(2, button.length - 1))};
-    else if (button.includes("/")) return {action: "[/A]", value: Number(button.substring(2, button.length - 1))};
-    else if (button.includes("->")) {
-      const arrowIndex = button.indexOf("-");
-      return {
-        action: "[A->B]",
-        a: Number(button.substring(1, arrowIndex)),
-        b: Number(button.substring(arrowIndex + 2, button.length - 1))
-      };
-    } else return {action: "[A]", value: Number(button.substring(1, button.length - 1))};
-  }) as Button[];
+const parse = (input: string) => input.split(" ").map(s => {
+  if (s === "[oct]") return {action: "[oct]"};
+  else if (s === "[bksp]") return {action: "[bksp]"};
+  else if (s.includes("*")) return {action: "[*A]", value: Number(s.substring(2, s.length - 1))};
+  else if (s.includes("/")) return {action: "[/A]", value: Number(s.substring(2, s.length - 1))};
+  else if (s.includes("->")) {
+    const arrowIndex = s.indexOf("-");
+    return {
+      action: "[A->B]",
+      a: Number(s.substring(1, arrowIndex)),
+      b: Number(s.substring(arrowIndex + 2, s.length - 1))
+    };
+  } else return {action: "[A]", value: Number(s.substring(1, s.length - 1))};
+}) as Button[];
 
 const part1 = (buttons: Button[]) => sumOfUniqueValues(buttons, 3);
 const part2 = (buttons: Button[]) => sumOfUniqueValues(buttons);
 
 const sumOfUniqueValues = (buttons: Button[], maxPresses: number = Infinity) => {
-  let presses = 0;
   let allUniqueValues = new Set<number>();
   let startValues = new Set<number>([0]);
 
-  while (presses < maxPresses) {
-    const pressResults = startValues.values().flatMap((currentValue) =>
-      buttons.map((button) => {
-        switch (button.action) {
-          case "[A]":
-            return currentValue * 10 + button.value;
-          case "[*A]":
-            return currentValue * button.value;
-          case "[/A]":
-            return Math.floor(currentValue / button.value);
-          case "[A->B]":
-            return Number(currentValue.toString().replaceAll(`${button.a}`, `${button.b}`));
-          case "[oct]":
-            return Number(currentValue.toString(8));
-          case "[bksp]":
-            const s = currentValue.toString();
-            return Number(s.substring(0, s.length - 1));
-        }
-      }).filter((n) => n <= 9999));
-    startValues = new Set<number>(pressResults).difference(allUniqueValues);
+  for (let presses = 0; presses < maxPresses; presses++) {
     if (startValues.size === 0) break;
+
+    const pressResults = startValues.values()
+      .flatMap(n => buttons.map((button) => buttonPressResult(button, n)))
+      .filter(n => n <= 9999);
+
+    startValues = new Set<number>(pressResults).difference(allUniqueValues);
     allUniqueValues = allUniqueValues.union(startValues);
-    presses++;
   }
 
   return allUniqueValues.values().reduce((a, b) => a + b);
+};
+
+const buttonPressResult = (button: Button, currentValue: number) => {
+  switch (button.action) {
+    case "[A]":
+      return currentValue * 10 + button.value;
+    case "[*A]":
+      return currentValue * button.value;
+    case "[/A]":
+      return Math.floor(currentValue / button.value);
+    case "[A->B]":
+      return Number(currentValue.toString().replaceAll(`${button.a}`, `${button.b}`));
+    case "[oct]":
+      return Number(currentValue.toString(8));
+    case "[bksp]":
+      const s = currentValue.toString();
+      return Number(s.substring(0, s.length - 1));
+  }
 };
 
 describe("Day 05", () => {
