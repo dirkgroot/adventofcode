@@ -1,0 +1,60 @@
+import {describe, expect, test} from "vitest";
+import {input} from "./input";
+
+const DAY = 8;
+const EXAMPLE = "Seed: abcde\nPassword start: 60\nPassword length: 8";
+
+interface Puzzle {
+  seed: string,
+  start: number,
+  length: number
+}
+
+const parse = (input: string) => {
+  const lines = input.split("\n");
+  return {
+    seed: lines[0].split(" ")[1],
+    start: parseInt(lines[1].split(" ")[2]),
+    length: parseInt(lines[2].split(" ")[2]),
+  };
+};
+
+const part1 = (input: Puzzle) => findPassword(input);
+const part2 = (input: Puzzle) => findPassword(input, 100_000_000_000_000);
+
+const findPassword = (input: Puzzle, add: number = 0) => {
+  let password = "";
+  let i = input.start - 1 + add;
+
+  for (let j = 0; j < input.length; j++) {
+    password += input.seed[findOriginalIndexInSeed(input.seed.length, i)];
+    i++;
+  }
+
+  return password;
+};
+
+const findOriginalIndexInSeed = (seedLength: number, index: number) => {
+  let result = index;
+
+  while (result >= seedLength) {
+    let length = seedLength;
+    let chunk = 0;
+    while (length < (result + 1)) {
+      length += (chunk + 1);
+      chunk++;
+    }
+    const indexInChunk = length - 1 - result;
+    result = (chunk - 1) + indexInChunk;
+  }
+
+  return result;
+};
+
+describe("Day 08", () => {
+  test("part 1 - example", async () => expect(part1(parse(EXAMPLE))).toEqual("dceacbed"));
+  test("part 1 - real input", async () => expect(part1(parse(await input(DAY)))).toEqual("kqrbhfpvqrpfkqrb"));
+
+  test("part 2 - example", async () => expect(part2(parse(EXAMPLE))).toEqual("edebcaac"));
+  test("part 2 - real input", async () => expect(part2(parse(await input(DAY)))).toEqual("bhffprqvpbhqkfqv"));
+});
