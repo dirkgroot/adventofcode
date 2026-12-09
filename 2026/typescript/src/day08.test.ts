@@ -33,16 +33,15 @@ const findPassword = (input: Puzzle, add: number = 0) => {
 };
 
 const findOriginalIndexInSeed = (seedLength: number, index: number) => {
-  let result = index;
+  if (index < seedLength) return index;
 
-  while (result >= seedLength) {
-    const chunk = Math.floor((-1 + Math.sqrt(1 + 8 * (result - seedLength))) / 2) + 1;
-    const length = chunk * (1 + chunk) / 2 + seedLength;
-    const indexInChunk = length - 1 - result;
-    result = (chunk - 1) + indexInChunk;
-  }
+  const destinationChunk = Math.floor((-1 + Math.sqrt(1 + 8 * (index - seedLength))) / 2) + 1;
+  const totalLength = destinationChunk * (1 + destinationChunk) / 2 + seedLength;
+  const chunkSourceStartIndex = destinationChunk - 1;
+  const indexInDestinationChunkFromBack = totalLength - 1 - index;
+  const sourceIndex = chunkSourceStartIndex + indexInDestinationChunkFromBack;
 
-  return result;
+  return findOriginalIndexInSeed(seedLength, sourceIndex);
 };
 
 describe("Day 08", () => {
