@@ -38,12 +38,8 @@ const findOriginalIndexInSeed = (seedLength: number, index: number) => {
   let result = index;
 
   while (result >= seedLength) {
-    let length = seedLength;
-    let chunk = 0;
-    while (length < (result + 1)) {
-      length += (chunk + 1);
-      chunk++;
-    }
+    const chunk = Math.floor((-1 + Math.sqrt(1 + 8 * (result - seedLength))) / 2) + 1;
+    const length = chunk * (1 + chunk) / 2 + seedLength;
     const indexInChunk = length - 1 - result;
     result = (chunk - 1) + indexInChunk;
   }
