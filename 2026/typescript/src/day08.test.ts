@@ -24,11 +24,9 @@ const part2 = (input: Puzzle) => findPassword(input, 100_000_000_000_000);
 
 const findPassword = (input: Puzzle, add: number = 0) => {
   let password = "";
-  let i = input.start - 1 + add;
 
-  for (let j = 0; j < input.length; j++) {
+  for (let i = input.start - 1 + add; i < input.start - 1 + add + input.length; i++) {
     password += input.seed[findOriginalIndexInSeed(input.seed.length, i)];
-    i++;
   }
 
   return password;
